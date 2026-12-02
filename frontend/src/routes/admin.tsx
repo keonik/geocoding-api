@@ -625,7 +625,8 @@ function AdminDashboard() {
                               <Cell fill="hsl(var(--chart-1))" />
                               <Cell fill="hsl(var(--chart-5))" />
                             </Pie>
-                            <Tooltip />
+                            {/* recharts 3.11 colours pie tooltip text by sector; keep the earlier black. */}
+                            <Tooltip itemStyle={{ color: '#000' }} />
                           </PieChart>
                         </ResponsiveContainer>
                       </CardContent>

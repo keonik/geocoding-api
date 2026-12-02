@@ -30,6 +30,39 @@ test('theme menu switches to dark', async ({ page }) => {
   await expect(page.locator('html')).toHaveClass(/dark/)
 })
 
+test('sign-up page renders', async ({ page }) => {
+  await page.goto('/auth/signup')
+  await expect(page.getByRole('button', { name: /sign up|create account/i })).toBeVisible()
+  // Vite 8's Lightning CSS turns the logo gradient's oklch() into hex/lab() fallbacks: at most 1/255 per channel.
+  await expect(page).toHaveScreenshot('signup.png', { fullPage: true, threshold: 0.01 })
+})
+
+test.describe('signed-in pages', () => {
+  test.beforeEach(async ({ page }) => {
+    await signInAsAdmin(page)
+  })
+
+  test('keys page renders', async ({ page }) => {
+    await page.goto('/keys')
+    await expect(page.getByText('geo_abcd…').first()).toBeVisible()
+    await expect(page).toHaveScreenshot('keys.png', { fullPage: true })
+  })
+
+  test('dashboard redirects to usage, which renders', async ({ page }) => {
+    await page.goto('/dashboard')
+    await expect(page).toHaveURL(/\/usage$/)
+    await expect(page.getByRole('heading', { name: 'Calls per day' })).toBeVisible()
+    await expect(page.getByRole('cell', { name: '/api/v1/search' })).toBeVisible()
+    await expect(page).toHaveScreenshot('usage.png', { fullPage: true })
+  })
+
+  test('playground renders', async ({ page }) => {
+    await page.goto('/playground')
+    await expect(page.getByPlaceholder('43215', { exact: true })).toBeVisible()
+    await expect(page).toHaveScreenshot('playground.png', { fullPage: true })
+  })
+})
+
 test.describe('admin', () => {
   test.beforeEach(async ({ page }) => {
     await signInAsAdmin(page)
@@ -101,8 +134,12 @@ test.describe('admin', () => {
     await expect(tooltips.nth(0)).toContainText('Total Calls')
     await charts.nth(1).locator('.recharts-bar-rectangle').first().hover()
     await expect(tooltips.nth(1)).toContainText('Total Calls : 2400')
+    await expect(tooltips.nth(1).locator('.recharts-default-tooltip')).toHaveScreenshot('bar-tooltip.png')
     await charts.nth(2).locator('.recharts-bar-rectangle').nth(1).hover()
     await expect(tooltips.nth(2)).toContainText('Avg Time (ms) : 55')
+    await charts.nth(3).locator('.recharts-pie-sector').nth(1).hover()
+    await expect(tooltips.nth(3)).toContainText('Errors : 250')
+    await expect(tooltips.nth(3).locator('.recharts-default-tooltip')).toHaveScreenshot('pie-tooltip.png')
   })
 
   test('data manager filters by status', async ({ page }) => {
