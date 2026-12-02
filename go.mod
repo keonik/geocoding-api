@@ -3,7 +3,7 @@ module geocoding-api
 go 1.27.4
 
 require (
-	github.com/golang-jwt/jwt/v5 v5.3.1
+	github.com/golang-jwt/jwt/v5 v5.4.0
 	github.com/joho/godotenv v1.5.1
 	github.com/jonas-p/go-shp v0.1.1
 	github.com/labstack/echo/v5 v5.4.7
