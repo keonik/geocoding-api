@@ -3,14 +3,12 @@
   "version": "1.0.0",
   "description": "API documentation for Geocoding API using Scalar",
   "scripts": {
-    "docs": "scalar-cli serve api-docs.yaml --port 3001",
-    "docs:build": "scalar-cli build api-docs.yaml --output ./docs/dist",
-    "docs:dev": "scalar-cli serve api-docs.yaml --watch --port 3001",
-    "validate": "swagger-codegen validate -i api-docs.yaml"
+    "docs": "scalar document serve api-docs.yaml --port 3001",
+    "docs:dev": "scalar document serve api-docs.yaml --watch --port 3001",
+    "validate": "scalar document validate api-docs.yaml"
   },
   "devDependencies": {
-    "@scalar/cli": "^0.1.0",
-    "swagger-codegen-cli": "^3.0.0"
+    "@scalar/cli": "^2.25.1"
   },
   "keywords": [
     "api",
