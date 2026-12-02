@@ -31,6 +31,7 @@ describe('cn (clsx + tailwind-merge)', () => {
     expect(cn('px-4 py-2', 'px-3')).toBe('py-2 px-3')
     expect(cn('h-10 w-10', { hidden: false }, 'h-1')).toBe('w-10 h-1')
     expect(cn('bg-primary text-primary-foreground', 'bg-destructive')).toBe('text-primary-foreground bg-destructive')
+    expect(cn('font-semibold leading-none tracking-tight', 'text-sm font-medium')).toBe('tracking-tight text-sm font-medium')
   })
 
   test('button variant classes merge with a className override', () => {
