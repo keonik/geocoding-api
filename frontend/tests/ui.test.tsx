@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test'
 import { act, type ReactNode } from 'react'
 import { createRoot } from 'react-dom/client'
-import { renderToStaticMarkup } from 'react-dom/server'
+import { renderToStaticMarkup as renderStatic } from 'react-dom/server'
 import { Bar, BarChart, CartesianGrid, Cell, Legend, Line, LineChart, Pie, PieChart, Tooltip, XAxis, YAxis } from 'recharts'
 import { Activity, BarChart3, CheckCircle, CheckCircle2, Loader2, XCircle } from 'lucide-react'
 import { cn } from '@/lib/utils'
@@ -14,8 +14,6 @@ import { Progress } from '@/components/ui/progress'
 import { Select, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { Toaster } from '@/components/ui/toaster'
-
-const render = renderToStaticMarkup
 
 async function mount(node: ReactNode) {
   const el = document.createElement('div')
@@ -36,7 +34,7 @@ describe('cn (clsx + tailwind-merge)', () => {
   })
 
   test('button variant classes merge with a className override', () => {
-    const html = render(<Button size="sm" className="w-full px-8">Go</Button>)
+    const html = renderStatic(<Button size="sm" className="w-full px-8">Go</Button>)
     expect(html).toContain('h-9 rounded-md w-full px-8')
     expect(html).not.toContain('px-3')
   })
@@ -44,35 +42,35 @@ describe('cn (clsx + tailwind-merge)', () => {
 
 describe('radix components', () => {
   test('Slot passes button props to its child', () => {
-    const html = render(<Button asChild variant="link"><a href="/keys">Keys</a></Button>)
+    const html = renderStatic(<Button asChild variant="link"><a href="/keys">Keys</a></Button>)
     expect(html).toStartWith('<a ')
     expect(html).toContain('href="/keys"')
     expect(html).toMatch(/class="[^"]*text-primary underline-offset-4/)
   })
 
   test('Checkbox renders its state', () => {
-    const checked = render(<Checkbox checked aria-label="all" />)
+    const checked = renderStatic(<Checkbox checked aria-label="all" />)
     expect(checked).toContain('role="checkbox"')
     expect(checked).toContain('aria-checked="true"')
     expect(checked).toContain('data-state="checked"')
     expect(checked).toContain('<svg')
-    expect(render(<Checkbox checked={false} />)).toContain('data-state="unchecked"')
+    expect(renderStatic(<Checkbox checked={false} />)).toContain('data-state="unchecked"')
   })
 
   test('Label renders a label for its control', () => {
-    const html = render(<Label htmlFor="email">Email</Label>)
+    const html = renderStatic(<Label htmlFor="email">Email</Label>)
     expect(html).toStartWith('<label ')
     expect(html).toContain('for="email"')
   })
 
   test('Progress fills to its value', () => {
-    const html = render(<Progress value={40} />)
+    const html = renderStatic(<Progress value={40} />)
     expect(html).toContain('role="progressbar"')
     expect(html).toContain('translateX(-60%)')
   })
 
   test('Tabs show only the active panel', () => {
-    const html = render(
+    const html = renderStatic(
       <Tabs value="analytics">
         <TabsList>
           <TabsTrigger value="users">Users</TabsTrigger>
@@ -89,7 +87,7 @@ describe('radix components', () => {
   })
 
   test('Select shows the chosen value', () => {
-    const html = render(
+    const html = renderStatic(
       <Select value="pending">
         <SelectTrigger><SelectValue placeholder="Filter" /></SelectTrigger>
       </Select>,
@@ -99,10 +97,10 @@ describe('radix components', () => {
   })
 
   test('Dialog and DropdownMenu triggers render closed', () => {
-    const dialog = render(<Dialog open={false}><DialogTrigger>Upload</DialogTrigger></Dialog>)
+    const dialog = renderStatic(<Dialog open={false}><DialogTrigger>Upload</DialogTrigger></Dialog>)
     expect(dialog).toContain('aria-haspopup="dialog"')
     expect(dialog).toContain('data-state="closed"')
-    const menu = render(<DropdownMenu><DropdownMenuTrigger>Theme</DropdownMenuTrigger></DropdownMenu>)
+    const menu = renderStatic(<DropdownMenu><DropdownMenuTrigger>Theme</DropdownMenuTrigger></DropdownMenu>)
     expect(menu).toContain('aria-haspopup="menu"')
     expect(menu).toContain('data-state="closed"')
   })
@@ -111,7 +109,7 @@ describe('radix components', () => {
 describe('lucide-react', () => {
   test('icons the app imports render as hidden svgs', () => {
     for (const Icon of [Activity, BarChart3, CheckCircle, CheckCircle2, Loader2, XCircle]) {
-      const html = render(<Icon className="h-4 w-4" />)
+      const html = renderStatic(<Icon className="h-4 w-4" />)
       expect(html).toMatch(/^<svg [^>]*class="lucide [^"]*h-4 w-4"/)
       expect(html).toContain('aria-hidden="true"')
     }
@@ -120,7 +118,7 @@ describe('lucide-react', () => {
 
 describe('sonner', () => {
   test('Toaster renders its region', () => {
-    expect(render(<Toaster />)).toContain('aria-label="Notifications')
+    expect(renderStatic(<Toaster />)).toContain('aria-label="Notifications')
   })
 })
 
