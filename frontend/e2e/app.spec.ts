@@ -1,0 +1,110 @@
+import { expect, test } from '@playwright/test'
+import { mockAPI, signInAsAdmin } from './mock-api'
+
+test.beforeEach(async ({ page }) => {
+  await mockAPI(page)
+})
+
+test('home page renders', async ({ page }) => {
+  await page.goto('/')
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Every address, resolved to a point.')
+  await expect(page).toHaveScreenshot('home.png', { fullPage: true })
+})
+
+test('router navigates to sign in', async ({ page }) => {
+  await page.goto('/')
+  await page.getByRole('link', { name: 'Sign in' }).first().click()
+  await expect(page).toHaveURL(/\/auth\/signin$/)
+  await expect(page.getByRole('heading', { name: 'Sign in' })).toBeVisible()
+  await expect(page).toHaveScreenshot('signin.png', { fullPage: true })
+})
+
+test('theme menu switches to dark', async ({ page }) => {
+  await page.goto('/')
+  await page.getByRole('button', { name: 'Toggle theme' }).click()
+  const menu = page.getByRole('menu')
+  await expect(menu).toBeVisible()
+  await expect(menu).toHaveScreenshot('theme-menu.png')
+  await menu.getByRole('menuitem', { name: 'Dark' }).click()
+  await expect(menu).toBeHidden()
+  await expect(page.locator('html')).toHaveClass(/dark/)
+})
+
+test.describe('admin', () => {
+  test.beforeEach(async ({ page }) => {
+    await signInAsAdmin(page)
+  })
+
+  test('users and API keys tabs render', async ({ page }) => {
+    await page.goto('/admin')
+    await expect(page.getByRole('cell', { name: 'user@example.com' })).toBeVisible()
+    await expect(page).toHaveScreenshot('admin-users.png', { fullPage: true })
+    await page.getByRole('tab', { name: 'API Keys' }).click()
+    await expect(page.getByRole('tabpanel')).toContainText('geo_abcd')
+    await expect(page.getByRole('tabpanel')).toHaveScreenshot('admin-api-keys.png')
+  })
+
+  test('analytics charts render', async ({ page }) => {
+    await page.goto('/admin')
+    await page.getByRole('tab', { name: 'Analytics' }).click()
+    const panel = page.getByRole('tabpanel')
+    await expect(panel.locator('.recharts-line')).toHaveCount(2)
+    await expect(panel.locator('.recharts-bar-rectangle')).toHaveCount(6)
+    await expect(panel.locator('.recharts-pie-sector')).toHaveCount(2)
+    // A 95/5 split of an 80px pie centred at (558, 150) puts the boundary 18° below the start.
+    const [bx, by] = [558 + 80 * Math.cos(Math.PI / 10), 150 + 80 * Math.sin(Math.PI / 10)].map((n) => n.toFixed(3))
+    await expect
+      .poll(() =>
+        panel.locator('.recharts-pie-sector path').evaluateAll((els) =>
+          els.map((e) => (e.getAttribute('d') ?? '').match(/-?\d+(\.\d+)?/g)!.map((n) => Number(n).toFixed(3))),
+        ),
+      )
+      .toEqual([
+        ['638.000', '150.000', '80.000', '80.000', '0.000', '1.000', '0.000', bx, by, '558.000', '150.000'],
+        [bx, by, '80.000', '80.000', '0.000', '0.000', '0.000', '638.000', '150.000', '558.000', '150.000'],
+      ])
+    await expect(panel.getByText('Success: 95%')).toBeVisible()
+    await expect(panel.getByText('Errors: 5%')).toBeVisible()
+    await expect(panel).toHaveScreenshot('analytics.png')
+
+    await panel.locator('.recharts-wrapper').first().hover({ position: { x: 300, y: 150 } })
+    await expect(panel.locator('.recharts-tooltip-wrapper').first()).toContainText('Total Calls')
+  })
+
+  test('data manager filters by status', async ({ page }) => {
+    await page.goto('/data-manager')
+    const rows = page.locator('tbody tr')
+    await expect(rows).toHaveCount(4)
+    await expect(page).toHaveScreenshot('data-manager.png', { fullPage: true })
+    await page.getByRole('combobox').click()
+    const listbox = page.getByRole('listbox')
+    await expect(listbox).toBeVisible()
+    await expect(listbox).toHaveScreenshot('status-select.png')
+    await listbox.getByRole('option', { name: 'Completed' }).click()
+    await expect(listbox).toBeHidden()
+    await expect(page.getByRole('combobox')).toHaveText('Completed')
+    await expect(rows).toHaveCount(1)
+    await expect(rows.first()).toContainText('Adams County')
+  })
+
+  test('upload dialogs open, validate and close', async ({ page }) => {
+    await page.goto('/data-manager')
+    await page.getByRole('button', { name: 'Single Upload' }).click()
+    const dialog = page.getByRole('dialog')
+    await expect(dialog).toBeVisible()
+    await expect(dialog.getByRole('heading', { name: 'Upload Dataset' })).toBeVisible()
+    await expect(dialog).toHaveScreenshot('upload-dialog.png')
+    await expect(dialog.locator(':focus')).toHaveCount(1)
+
+    await dialog.getByRole('button', { name: 'Upload', exact: true }).click()
+    await expect(page.getByText('Please fill in all fields and select a file')).toBeVisible()
+
+    await page.keyboard.press('Escape')
+    await expect(dialog).toBeHidden()
+
+    await page.getByRole('button', { name: 'Bulk Upload' }).click()
+    await expect(page.getByRole('dialog')).toBeVisible()
+    await page.getByRole('dialog').getByRole('button', { name: 'Close' }).click()
+    await expect(page.getByRole('dialog')).toBeHidden()
+  })
+})

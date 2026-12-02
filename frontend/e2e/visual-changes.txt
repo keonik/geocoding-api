@@ -1,0 +1,7 @@
+# Screenshots a PR changes on purpose, one file name per line.
+# CI re-records only names this PR adds here; every other screenshot must match main.
+# lucide-react 1.x redrew the key and circle-check icons.
+admin-users-chromium.png
+admin-users-webkit.png
+analytics-chromium.png
+analytics-webkit.png

@@ -16,3 +16,6 @@ dist-ssr
 
 .tanstack
 tsconfig.tsbuildinfo
+e2e/__screenshots__/
+test-results/
+playwright-report/
