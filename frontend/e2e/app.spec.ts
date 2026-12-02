@@ -41,7 +41,35 @@ test.describe('admin', () => {
     await expect(page).toHaveScreenshot('admin-users.png', { fullPage: true })
     await page.getByRole('tab', { name: 'API Keys' }).click()
     await expect(page.getByRole('tabpanel')).toContainText('geo_abcd')
+    await expect(page.getByRole('tablist')).toHaveScreenshot('admin-tablist.png', { mask: [page.getByRole('tablist').locator('svg')] })
     await expect(page.getByRole('tabpanel')).toHaveScreenshot('admin-api-keys.png')
+  })
+
+  // lucide 1.x redrew the key icon, so tab icons are masked to keep the rest pixel-exact against main.
+  test('a clicked tab shows no focus ring, a keyboard-focused one does', async ({ page }) => {
+    await page.goto('/admin')
+    const ring = (name: string) =>
+      page.getByRole('tab', { name }).evaluate((el) => el.matches(':focus-visible'))
+    await page.getByRole('tab', { name: 'Analytics' }).click()
+    await expect(page.getByRole('tab', { name: 'Analytics' })).toBeFocused()
+    expect(await ring('Analytics')).toBe(false)
+    await expect(page.getByRole('tablist')).toHaveScreenshot('admin-tablist-clicked.png', { mask: [page.getByRole('tablist').locator('svg')] })
+
+    await page.keyboard.press('ArrowLeft')
+    await expect(page.getByRole('tab', { name: 'API Keys' })).toBeFocused()
+    expect(await ring('API Keys')).toBe(true)
+  })
+
+  // sonner 2.0.8 keeps toasts raised just before <Toaster> remounts; main's 2.0.7 dropped this one.
+  test('deactivating a user shows a success toast', async ({ page }) => {
+    test.fail(process.env.E2E_TARGET === 'main', 'sonner 2.0.7 drops toasts raised just before the admin page reloads')
+    await page.goto('/admin')
+    const row = page.getByRole('row').filter({ hasText: 'admin@example.com' })
+    page.once('dialog', (dialog) => dialog.accept())
+    const request = page.waitForRequest((r) => r.method() === 'PUT' && r.url().endsWith('/api/v1/admin/users/1/status'))
+    await row.getByRole('button', { name: 'Deactivate' }).click()
+    expect((await request).postDataJSON()).toEqual({ is_active: false })
+    await expect(page.locator('[data-sonner-toast]')).toHaveText('User status updated successfully')
   })
 
   test('analytics charts render', async ({ page }) => {

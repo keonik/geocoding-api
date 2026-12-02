@@ -11,7 +11,7 @@ names() { [ -f "$1" ] && grep -v '^#' "$1" | grep . | sort || true; }
 accepted=$(comm -13 <(names "$base/e2e/visual-changes.txt") <(names "$here/e2e/visual-changes.txt") | sort -u)
 
 cd "$here"
-APP_DIR="$base" bun run e2e --update-snapshots
+E2E_TARGET=main APP_DIR="$base" bun run e2e --update-snapshots
 
 mkdir -p "$out/visual-changes"
 : >"$out/visual-changes/paths"

@@ -38,6 +38,7 @@ const routes: Record<string, (url: URL) => unknown> = {
     ],
   }),
   '/api/v1/admin/datasets/2/reprocess': () => null,
+  '/api/v1/admin/users/1/status': () => null,
   '/api/v1/admin/datasets': (url) => {
     const status = url.searchParams.get('status')
     const list = status ? datasets.filter((d) => d.status === status) : datasets
