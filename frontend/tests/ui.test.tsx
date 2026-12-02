@@ -87,7 +87,7 @@ describe('radix components', () => {
     expect(html).not.toContain('user list')
   })
 
-  test('Select shows the chosen value', () => {
+  test('Select renders a combobox trigger with its chevron', () => {
     const html = renderStatic(
       <Select value="pending">
         <SelectTrigger><SelectValue placeholder="Filter" /></SelectTrigger>

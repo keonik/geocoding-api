@@ -93,6 +93,17 @@ test.describe('admin', () => {
     await expect(rows.first()).toContainText('Adams County')
   })
 
+  test('reprocessing a failed dataset shows a success toast', async ({ page }) => {
+    await page.goto('/data-manager')
+    const row = page.locator('tbody tr').filter({ hasText: 'Brown County' })
+    const request = page.waitForRequest((r) => r.method() === 'POST' && r.url().endsWith('/api/v1/admin/datasets/2/reprocess'))
+    await row.locator('button:has(svg.lucide-refresh-cw)').click()
+    await request
+    const toast = page.locator('[data-sonner-toast]')
+    await expect(toast).toHaveText('Reprocessing started')
+    await expect(toast).toHaveScreenshot('success-toast.png')
+  })
+
   test('upload dialogs open, validate and close', async ({ page }) => {
     await page.goto('/data-manager')
     await page.getByRole('button', { name: 'Single Upload' }).click()

@@ -37,6 +37,7 @@ const routes: Record<string, (url: URL) => unknown> = {
       { date: '2026-12-01', total_calls: 1000, billable_calls: 850 },
     ],
   }),
+  '/api/v1/admin/datasets/2/reprocess': () => null,
   '/api/v1/admin/datasets': (url) => {
     const status = url.searchParams.get('status')
     const list = status ? datasets.filter((d) => d.status === status) : datasets

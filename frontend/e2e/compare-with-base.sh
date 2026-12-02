@@ -14,6 +14,7 @@ cd "$here"
 APP_DIR="$base" bun run e2e --update-snapshots
 
 mkdir -p "$out/visual-changes"
+: >"$out/visual-changes/paths"
 for name in $accepted; do
   shot=$(find "$SNAPSHOT_DIR" -name "$name" | head -1)
   [ -n "$shot" ] || { echo "visual-changes.txt lists $name, but main's build has no such screenshot"; exit 1; }

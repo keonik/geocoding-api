@@ -1,5 +1,5 @@
 # Append a screenshot name to accept a deliberate change; CI accepts only lines a PR adds.
-# 2026-12-01: lucide-react 1.x redrew the key, circle-check and hard-drive icons.
+# lucide-react 1.x redrew the key, circle-check and hard-drive icons.
 admin-users-chromium.png
 admin-users-webkit.png
 analytics-chromium.png
