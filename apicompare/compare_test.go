@@ -1,6 +1,4 @@
-// Package apicompare checks that two builds of the API, sharing one database,
-// answer the main geocoding endpoints identically. It skips unless
-// BASE_URL and NEW_URL are set; scripts/api-compare.sh sets them.
+// Package apicompare checks two builds answer the main endpoints identically; scripts/api-compare.sh runs it.
 package apicompare
 
 import (
@@ -35,20 +33,17 @@ var requests = []struct {
 	{"GET", "/api/v1/geocode/abc", "", 400},
 }
 
-// Fields that differ between two calls to the same build.
-var volatile = map[string]bool{"timestamp": true, "request_id": true, "took_ms": true, "duration_ms": true, "processing_time_ms": true}
-
 func TestBuildsAnswerTheSame(t *testing.T) {
 	base, next := os.Getenv("BASE_URL"), os.Getenv("NEW_URL")
 	if base == "" || next == "" {
 		t.Skip("BASE_URL and NEW_URL not set")
 	}
-	key := apiKey(t, base)
+	baseKey, nextKey := apiKey(t, base), apiKey(t, next)
 
 	for _, r := range requests {
 		t.Run(r.method+" "+r.path, func(t *testing.T) {
-			bs, bb := call(t, base, r.method, r.path, r.body, key)
-			ns, nb := call(t, next, r.method, r.path, r.body, key)
+			bs, bb := call(t, base, r.method, r.path, r.body, "X-API-Key", baseKey)
+			ns, nb := call(t, next, r.method, r.path, r.body, "X-API-Key", nextKey)
 			if bs != ns {
 				t.Fatalf("status: main %d, branch %d", bs, ns)
 			}
@@ -64,16 +59,16 @@ func TestBuildsAnswerTheSame(t *testing.T) {
 	}
 }
 
-func apiKey(t *testing.T, base string) string {
+func apiKey(t *testing.T, server string) string {
 	t.Helper()
 	email := fmt.Sprintf("compare-%d@example.com", time.Now().UnixNano())
 	creds := fmt.Sprintf(`{"email":%q,"password":"compare-password-1","name":"API compare"}`, email)
-	if s, b := call(t, base, "POST", "/api/v1/auth/register", creds, ""); s >= 300 {
+	if s, b := call(t, server, "POST", "/api/v1/auth/register", creds, "", ""); s >= 300 {
 		t.Fatalf("register: %d %v", s, b)
 	}
-	_, login := call(t, base, "POST", "/api/v1/auth/login", creds, "")
+	_, login := call(t, server, "POST", "/api/v1/auth/login", creds, "", "")
 	token := dig(login, "data", "token")
-	_, created := callAuth(t, base, "POST", "/api/v1/user/api-keys", `{"name":"compare","permissions":["*"]}`, "Authorization", "Bearer "+token)
+	_, created := call(t, server, "POST", "/api/v1/user/api-keys", `{"name":"compare","permissions":["*"]}`, "Authorization", "Bearer "+token)
 	key := dig(created, "data", "key_string")
 	if key == "" {
 		t.Fatalf("no api key in %v", created)
@@ -81,16 +76,9 @@ func apiKey(t *testing.T, base string) string {
 	return key
 }
 
-func call(t *testing.T, base, method, path, body, key string) (int, any) {
-	if key == "" {
-		return callAuth(t, base, method, path, body, "", "")
-	}
-	return callAuth(t, base, method, path, body, "X-API-Key", key)
-}
-
-func callAuth(t *testing.T, base, method, path, body, header, value string) (int, any) {
+func call(t *testing.T, server, method, path, body, header, value string) (int, any) {
 	t.Helper()
-	req, err := http.NewRequest(method, base+path, bytes.NewBufferString(body))
+	req, err := http.NewRequest(method, server+path, bytes.NewBufferString(body))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -108,25 +96,7 @@ func callAuth(t *testing.T, base, method, path, body, header, value string) (int
 	if err := json.Unmarshal(raw, &v); err != nil {
 		return res.StatusCode, string(raw)
 	}
-	return res.StatusCode, scrub(v)
-}
-
-func scrub(v any) any {
-	switch x := v.(type) {
-	case map[string]any:
-		for k, val := range x {
-			if volatile[k] {
-				delete(x, k)
-			} else {
-				x[k] = scrub(val)
-			}
-		}
-	case []any:
-		for i := range x {
-			x[i] = scrub(x[i])
-		}
-	}
-	return v
+	return res.StatusCode, v
 }
 
 func dig(v any, keys ...string) string {

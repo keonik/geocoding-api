@@ -109,17 +109,24 @@ jobs:
         with:
           node-version: 24
 
+      # The root package.json docs scripts had silently rotted; run them all.
       - name: Scalar validate and serve
         run: |
           bun install --frozen-lockfile
           bun run validate
-          bun run docs &
-          for _ in $(seq 1 30); do
-            page=$(curl -fsS http://127.0.0.1:3001/ || true)
-            grep -q "Scalar API Reference" <<<"$page" && exit 0
-            sleep 1
+          for script in docs docs:dev; do
+            bun run $script & pid=$!
+            ok=
+            for _ in $(seq 1 30); do
+              page=$(curl -fsS http://127.0.0.1:3001/ || true)
+              grep -q "Scalar API Reference" <<<"$page" && { ok=1; break; }
+              sleep 1
+            done
+            pkill -P $pid || true
+            kill $pid || true
+            [ -n "$ok" ] || { echo "$script did not serve the reference"; exit 1; }
+            sleep 2
           done
-          exit 1
 
   # Base for comparisons: the PR's target, the previous main commit on push,
   # or this commit for scheduled runs.
@@ -150,6 +157,8 @@ jobs:
         working-directory: pr/frontend
         run: bun run e2e:install --with-deps
 
+      # Screenshots come from main's build in this run, so they match this
+      # runner's fonts; e2e/visual-changes.txt lists deliberate changes.
       - name: Compare with main in Chromium and WebKit
         working-directory: pr/frontend
         run: bash e2e/compare-with-base.sh ../../base/frontend ${{ runner.temp }}/e2e
@@ -200,8 +209,15 @@ jobs:
           go-version-file: pr/go.mod
           cache-dependency-path: pr/go.sum
 
+      # Each build migrates and loads its own database, then both answer the
+      # same requests.
       - name: Compare API responses with main
-        run: bash pr/scripts/api-compare.sh base pr
+        run: |
+          docker exec ${{ job.services.postgres.id }} createdb -U geo geocoding_base
+          bash pr/scripts/api-compare.sh base pr
+        env:
+          BASE_DB_NAME: geocoding_base
+          NEW_DB_NAME: geocoding_db
 
       - name: Container smoke test
         run: |

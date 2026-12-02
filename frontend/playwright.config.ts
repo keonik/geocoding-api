@@ -1,7 +1,6 @@
 import { defineConfig, devices } from '@playwright/test'
 
-// APP_DIR points at the frontend to serve, so the same tests run against
-// main's build (to record screenshots) and this branch's (to compare).
+// APP_DIR picks the frontend to serve: main's build to record screenshots, this one to compare.
 const appDir = process.env.APP_DIR ?? '.'
 const previewPort = Number(process.env.PREVIEW_PORT ?? 47301)
 const devPort = Number(process.env.DEV_PORT ?? 47302)
@@ -14,13 +13,12 @@ export default defineConfig({
   snapshotDir: process.env.SNAPSHOT_DIR ?? './e2e/__screenshots__',
   workers: 1,
   reporter: [['list']],
-  expect: { toHaveScreenshot: { maxDiffPixels: 0 } },
+  expect: { toHaveScreenshot: { maxDiffPixels: 0, threshold: 0 } },
   use: {
     baseURL: preview,
     locale: 'en-US',
     timezoneId: 'UTC',
     colorScheme: 'light',
-    viewport: { width: 1280, height: 900 },
   },
   projects: [
     { name: 'chromium', use: { ...devices['Desktop Chrome'], viewport: { width: 1280, height: 900 } }, testIgnore: /hmr/ },

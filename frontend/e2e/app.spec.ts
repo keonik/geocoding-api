@@ -67,8 +67,14 @@ test.describe('admin', () => {
     await expect(panel.getByText('Errors: 5%')).toBeVisible()
     await expect(panel).toHaveScreenshot('analytics.png')
 
-    await panel.locator('.recharts-wrapper').first().hover({ position: { x: 300, y: 150 } })
-    await expect(panel.locator('.recharts-tooltip-wrapper').first()).toContainText('Total Calls')
+    const charts = panel.locator('.recharts-wrapper')
+    const tooltips = panel.locator('.recharts-tooltip-wrapper')
+    await charts.nth(0).hover({ position: { x: 300, y: 150 } })
+    await expect(tooltips.nth(0)).toContainText('Total Calls')
+    await charts.nth(1).locator('.recharts-bar-rectangle').first().hover()
+    await expect(tooltips.nth(1)).toContainText('Total Calls : 2400')
+    await charts.nth(2).locator('.recharts-bar-rectangle').nth(1).hover()
+    await expect(tooltips.nth(2)).toContainText('Avg Time (ms) : 55')
   })
 
   test('data manager filters by status', async ({ page }) => {
@@ -94,17 +100,24 @@ test.describe('admin', () => {
     await expect(dialog).toBeVisible()
     await expect(dialog.getByRole('heading', { name: 'Upload Dataset' })).toBeVisible()
     await expect(dialog).toHaveScreenshot('upload-dialog.png')
-    await expect(dialog.locator(':focus')).toHaveCount(1)
+    for (let i = 0; i < 12; i++) {
+      await expect(dialog.locator(':focus')).toHaveCount(1)
+      await page.keyboard.press('Tab')
+    }
 
     await dialog.getByRole('button', { name: 'Upload', exact: true }).click()
-    await expect(page.getByText('Please fill in all fields and select a file')).toBeVisible()
+    const toast = page.locator('[data-sonner-toast]')
+    await expect(toast).toHaveText('Please fill in all fields and select a file')
+    await expect(toast).toHaveScreenshot('toast.png')
 
     await page.keyboard.press('Escape')
     await expect(dialog).toBeHidden()
 
     await page.getByRole('button', { name: 'Bulk Upload' }).click()
-    await expect(page.getByRole('dialog')).toBeVisible()
-    await page.getByRole('dialog').getByRole('button', { name: 'Close' }).click()
-    await expect(page.getByRole('dialog')).toBeHidden()
+    const bulk = page.getByRole('dialog')
+    await expect(bulk).toBeVisible()
+    await expect(bulk).toHaveScreenshot('bulk-upload-dialog.png')
+    await bulk.getByRole('button', { name: 'Close' }).click()
+    await expect(bulk).toBeHidden()
   })
 })
