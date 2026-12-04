@@ -93,7 +93,6 @@ test.describe('admin', () => {
     expect(await ring('API Keys')).toBe(true)
   })
 
-  // sonner 2.0.7 dropped toasts raised just before <Toaster> remounts.
   test('deactivating a user shows a success toast', async ({ page }) => {
     await page.goto('/admin')
     const row = page.getByRole('row').filter({ hasText: 'admin@example.com' })
