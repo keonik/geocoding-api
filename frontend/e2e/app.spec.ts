@@ -93,9 +93,7 @@ test.describe('admin', () => {
     expect(await ring('API Keys')).toBe(true)
   })
 
-  // sonner 2.0.8 keeps toasts raised just before <Toaster> remounts; main's 2.0.7 dropped this one.
   test('deactivating a user shows a success toast', async ({ page }) => {
-    test.fail(process.env.E2E_TARGET === 'main', 'sonner 2.0.7 drops toasts raised just before the admin page reloads')
     await page.goto('/admin')
     const row = page.getByRole('row').filter({ hasText: 'admin@example.com' })
     page.once('dialog', (dialog) => dialog.accept())
