@@ -3,7 +3,7 @@ module geocoding-api
 go 1.27.4
 
 require (
-	github.com/golang-jwt/jwt/v5 v5.3.1
+	github.com/golang-jwt/jwt/v5 v5.4.0
 	github.com/joho/godotenv v1.5.1
 	github.com/jonas-p/go-shp v0.1.1
 	github.com/labstack/echo/v5 v5.4.7
@@ -24,4 +24,9 @@ require (
 	go.yaml.in/yaml/v3 v3.0.5 // indirect
 	golang.org/x/sys v0.50.0 // indirect
 	google.golang.org/protobuf v1.36.12 // indirect
+)
+
+ignore (
+	./frontend/node_modules
+	./node_modules
 )

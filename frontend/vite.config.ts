@@ -16,7 +16,7 @@ export default defineConfig({
   ],
   resolve: {
     alias: {
-      '@': path.resolve(__dirname, './src'),
+      '@': path.resolve(import.meta.dirname, './src'),
     },
   },
   server: {
@@ -46,6 +46,8 @@ export default defineConfig({
     },
   },
   build: {
+    // Vite 7's default; Vite 8 raised it to Safari 16.4 / Chrome 111.
+    target: ['chrome107', 'edge107', 'firefox104', 'safari16'],
     outDir: '../static-new',
     emptyOutDir: true,
   },

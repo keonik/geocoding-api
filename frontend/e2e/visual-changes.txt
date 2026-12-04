@@ -1,0 +1,8 @@
+# Append a screenshot name to accept a deliberate change; CI accepts only lines a PR adds.
+# lucide-react 1.x redrew the key, circle-check and hard-drive icons.
+admin-users-chromium.png
+admin-users-webkit.png
+analytics-chromium.png
+analytics-webkit.png
+data-manager-chromium.png
+data-manager-webkit.png

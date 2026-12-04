@@ -84,6 +84,9 @@ jobs:
       - name: Lint
         run: bunx eslint .
 
+      - name: Test
+        run: bun run test
+
       - name: Build
         run: bunx vite build
 
@@ -99,3 +102,130 @@ jobs:
       # in most YAML loaders and are caught here.
       - name: Lint OpenAPI description
         run: npx --yes @redocly/cli@1.25.11 lint api-docs.yaml
+
+      - uses: oven-sh/setup-bun@v2
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+
+      - name: Scalar validate and serve
+        run: |
+          bun install --frozen-lockfile
+          bun run validate
+          for script in docs docs:dev; do
+            bun run $script & pid=$!
+            ok=
+            for _ in $(seq 1 30); do
+              page=$(curl -fsS http://127.0.0.1:3001/ || true)
+              grep -q "Scalar API Reference" <<<"$page" && { ok=1; break; }
+              sleep 1
+            done
+            pkill -P $pid || true
+            kill $pid || true
+            [ -n "$ok" ] || { echo "$script did not serve the reference"; exit 1; }
+            for _ in $(seq 1 30); do
+              curl -fsS -o /dev/null http://127.0.0.1:3001/ || break
+              sleep 1
+            done
+            ! curl -fsS -o /dev/null http://127.0.0.1:3001/ || { echo "$script still serving after kill"; exit 1; }
+          done
+
+  # Base for comparisons: the PR's target, the previous main commit on push,
+  # or this commit for scheduled runs.
+  e2e:
+    name: Browser tests vs main
+    runs-on: ubuntu-latest
+    env:
+      BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before || github.sha }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          path: pr
+
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ env.BASE_SHA }}
+          path: base
+
+      - uses: oven-sh/setup-bun@v2
+
+      - name: Install and build both
+        run: |
+          for dir in base pr; do
+            (cd $dir/frontend && bun install --frozen-lockfile && bun run build)
+          done
+
+      - name: Install browsers
+        working-directory: pr/frontend
+        run: bun run e2e:install --with-deps
+
+      # Screenshots come from main's build in this run, so they match this
+      # runner's fonts; e2e/visual-changes.txt lists deliberate changes.
+      - name: Compare with main in Chromium and WebKit
+        working-directory: pr/frontend
+        run: bash e2e/compare-with-base.sh ../../base/frontend ${{ runner.temp }}/e2e
+
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: e2e
+          path: |
+            ${{ runner.temp }}/e2e/visual-changes
+            pr/frontend/test-results
+          if-no-files-found: ignore
+
+  api:
+    name: API and container vs main
+    runs-on: ubuntu-latest
+    env:
+      BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before || github.sha }}
+      DB_HOST: 127.0.0.1
+      DB_PORT: 5432
+      DB_USER: geo
+      DB_PASSWORD: geo
+      DB_NAME: geocoding_db
+    services:
+      postgres:
+        image: postgis/postgis:17-3.5
+        env:
+          POSTGRES_USER: geo
+          POSTGRES_PASSWORD: geo
+          POSTGRES_DB: geocoding_db
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U geo -d geocoding_db"
+          --health-interval 5s --health-timeout 5s --health-retries 20
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          path: pr
+
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ env.BASE_SHA }}
+          path: base
+
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: pr/go.mod
+          cache-dependency-path: pr/go.sum
+
+      # Each build migrates and loads its own database, then both answer the
+      # same requests.
+      - name: Compare API responses with main
+        run: |
+          docker exec ${{ job.services.postgres.id }} createdb -U geo geocoding_base
+          bash pr/scripts/api-compare.sh base pr
+        env:
+          BASE_DB_NAME: geocoding_base
+          NEW_DB_NAME: geocoding_db
+
+      - name: Container smoke test
+        run: |
+          docker build -t geocoding-api:ci pr
+          bash pr/scripts/container-smoke.sh geocoding-api:ci
+        env:
+          SMOKE_DOCKER_ARGS: --network host
+          SMOKE_URL: http://127.0.0.1:8080

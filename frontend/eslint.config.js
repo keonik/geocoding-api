@@ -27,4 +27,9 @@ export default tseslint.config(
       ],
     },
   },
+  {
+    // The TanStack router plugin handles HMR for route modules itself.
+    files: ['src/routes/**/*.tsx'],
+    rules: { 'react-refresh/only-export-components': 'off' },
+  },
 )
