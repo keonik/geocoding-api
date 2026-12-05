@@ -8,7 +8,7 @@
     "validate": "scalar document validate api-docs.yaml"
   },
   "devDependencies": {
-    "@scalar/cli": "^2.25.1"
+    "@scalar/cli": "^2.26.0"
   },
   "keywords": [
     "api",
