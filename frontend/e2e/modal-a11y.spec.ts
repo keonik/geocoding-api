@@ -1,7 +1,6 @@
 import { expect, test, type Locator } from '@playwright/test'
 import { mockAPI, signInAsAdmin } from './mock-api'
 
-// Radix 1.3.2 / 2.2.2 / 2.4.2 replaced the aria-hidden package that hides the page behind a modal overlay.
 test.beforeEach(async ({ page }) => {
   await mockAPI(page)
 })
@@ -47,10 +46,9 @@ test.describe('data manager', () => {
     await trigger.click()
     const dialog = page.getByRole('dialog', { name: 'Upload Dataset' })
     await expectHidesPage(trigger, dialog)
-    const described = await dialog.getAttribute('aria-describedby')
-    expect(await page.locator(`[id="${described}"]`).textContent()).toBeTruthy()
+    await expect(dialog).toHaveAccessibleDescription(/\S/)
 
-    // Before dismissable-layer 1.2.2 a modal layer could ignore clicks on its first frame.
+    // main's dismissable-layer 1.2.1 can ignore a click on the layer's first frame; 1.2.2 fixed that.
     await expect(async () => {
       await page.mouse.click(10, 10)
       await expect(dialog).toBeHidden({ timeout: 1000 })
