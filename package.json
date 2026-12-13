@@ -10,6 +10,11 @@
   "devDependencies": {
     "@scalar/cli": "^2.27.0"
   },
+  "overrides": {
+    "@quobix/vacuum": {
+      "tar": "^8.0.2"
+    }
+  },
   "keywords": [
     "api",
     "documentation",
