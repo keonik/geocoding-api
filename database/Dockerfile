@@ -1,7 +1,7 @@
 FROM postgres:17
 
-# Install PostGIS and pgvector extensions
-RUN apt-get update && apt-get install -y \
+# Pick up Debian security fixes the base image doesn't have yet, then install PostGIS and pgvector
+RUN apt-get update && apt-get upgrade -y && apt-get install -y \
   postgresql-17-postgis-3 \
   postgresql-17-pgvector \
   && rm -rf /var/lib/apt/lists/*
