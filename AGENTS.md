@@ -16,4 +16,4 @@ Single-context: `CONTEXT.md` and `docs/adr/` at the repo root (neither exists ye
 
 ### Dependency runs
 
-Units, validation and PR conventions for `deps-run` / `deps-audit`: `.workflow/automations/deps/units.md`.
+`.workflow/automations/deps/units.md`: units, validation and PR conventions for `deps-run` and `deps-audit`.

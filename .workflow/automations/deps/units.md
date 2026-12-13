@@ -1,7 +1,7 @@
 # Deps units: geocoding-api
 
 Read by the `deps-run` skill (security and upgrade jobs) and `deps-audit`. Rules come from `deps-policy`;
-commands for each ecosystem come from the skill a unit names. Every command below has been run on this repo.
+commands for each ecosystem come from the skill a unit names.
 
 - **Base branch:** `main`. Pushing to main deploys to production (Coolify, no gate), so never push to it and
   never merge a deps PR. A person merges.
@@ -15,14 +15,16 @@ commands for each ecosystem come from the skill a unit names. Every command belo
 | api | `go.mod` | deps-go | the Go binary in `Dockerfile`'s final stage |
 | frontend | `frontend/` (own `bun.lock`) | deps-bun | static assets built into the image (`static-new/`) |
 | docs | `/` root `package.json` + `bun.lock` | deps-bun | nothing; `@scalar/cli` only serves/validates `api-docs.yaml` (dev and CI) |
-| images | `Dockerfile`, `database/Dockerfile`, `docker-compose.yml`, `.github/workflows/ci.yml` (`services.postgres.image`) | deps-images | `alpine:latest` final stage; `postgres:17` DB image; `oven/bun` and `golang:1.27-alpine` build stages; `postgis/postgis` is CI only |
+| images | `Dockerfile`, `database/Dockerfile`, `.github/workflows/ci.yml` (`services.postgres.image`) | deps-images | `alpine:latest` final stage; `postgres:17` DB image; `oven/bun` and `golang:1.27-alpine` build stages; `postgis/postgis` is CI only |
 
 `frontend/` and the root are two separate bun projects, not a workspace: run every bun command (install,
 outdated, audit, why, update, dedupe) inside the unit's own directory. Use the commands below, not
-`deps-bun`'s `validate.sh`: it exits early here because no Dockerfile pins `oven/bun:x.y.z`, and it assumes one root lockfile.
+`deps-bun`'s `validate.sh`: here it stops at its Bun-pin lookup (no Dockerfile pins `oven/bun:x.y.z`, so its
+`git grep` fails under `pipefail`), and it runs dedupe and the frozen install at the root only.
 
-Out of scope: none. Every tracked lockfile and Dockerfile is listed above. `docker-compose.yml` only builds
-the two Dockerfiles and adds no third-party image.
+Out of scope, report only: the GitHub Actions versions in `ci.yml` (`actions/*@v7`, `oven-sh/setup-bun@v2`)
+and the pinned `npx @redocly/cli@1.25.11`, because no deps skill covers them. `docker-compose.yml` only
+builds the two Dockerfiles and adds no third-party image.
 
 ## Runtimes
 
@@ -37,32 +39,31 @@ the two Dockerfiles and adds no third-party image.
 
 ## Validate
 
-Run every check for each unit the branch touches, on the branch and on `origin/main` under the same
-conditions. A test fails the run only when main does not fail it too.
+Run every check for each unit the branch touches. Several need main next to the branch; make it once:
+`git worktree add --detach <scratch>/base origin/main`.
 
 ### api (Go)
 
 ```sh
 test -z "$(gofmt -l .)" && go build ./... && go vet ./...
 go test ./... -timeout 5m          # DB-backed tests skip without Postgres, as in CI
-go mod verify && git diff --exit-code go.sum   # after go mod tidy
+go mod verify && go mod tidy && git diff --exit-code go.mod go.sum
 ```
 
 Then run the app against main, which builds and starts both binaries. Each one migrates and loads its own
 empty database, and both must answer the same requests (`apicompare/compare_test.go`). Start a Postgres
-with PostGIS like CI's `api` job does, using the image tag from `ci.yml`:
+with PostGIS like CI's `api` job does, at the tag `ci.yml` pins:
 
 ```sh
 docker run -d --name deps-pg -e POSTGRES_USER=geo -e POSTGRES_PASSWORD=geo -e POSTGRES_DB=geocoding_db \
-  -p 127.0.0.1:55432:5432 postgis/postgis:<tag from ci.yml>
+  -p 127.0.0.1:55432:5432 "postgis/postgis:$(grep -o 'postgis/postgis:[^ ]*' .github/workflows/ci.yml | cut -d: -f2)"
 docker exec deps-pg pg_isready -U geo -d geocoding_db      # repeat until ready
 docker exec deps-pg createdb -U geo geocoding_base
-git worktree add --detach <scratch>/base origin/main
 DB_HOST=127.0.0.1 DB_PORT=55432 DB_USER=geo DB_PASSWORD=geo BASE_DB_NAME=geocoding_base NEW_DB_NAME=geocoding_db \
   bash scripts/api-compare.sh <scratch>/base .
 ```
 
-Pass: `TestBuildsAnswerTheSame` passes. Use a fresh container for each run, and remove it afterwards.
+Pass: `TestBuildsAnswerTheSame` passes. Remove the container afterwards (`docker rm -f deps-pg`).
 
 ### frontend (bun)
 
@@ -72,8 +73,8 @@ bun install --frozen-lockfile && bun dedupe --check
 bunx tsc -b && bunx eslint . && bun run test && bunx vite build
 ```
 
-`bun dedupe --check` already fails on main (20 duplicates on 2026-12-13): put the dedupe in its own first
-commit, as deps-bun says. eslint has 5 warnings on main and 0 errors.
+Pass: every command exits 0 (eslint warnings are allowed, errors are not). If `bun dedupe --check` also
+fails on main (it did when this file was written), dedupe main first in its own commit.
 
 Tier 2 (Radix, lucide-react, recharts, sonner, TanStack Router, Tailwind, Vite), run on every frontend
 change. This compares screenshots with main's build in Chromium and WebKit, and it also starts the Vite dev
@@ -85,14 +86,15 @@ bun run build && bun run e2e:install
 bash e2e/compare-with-base.sh <scratch>/base/frontend <fresh out dir>
 ```
 
-Pass: both passes report all tests passed (91 on 2026-12-13) and no new snapshot is written. A deliberate
-pixel change needs its screenshot name added to `e2e/visual-changes.txt`. lucide-react redraws icons in
-minor releases; `e2e/icons.spec.ts` screenshots every icon the app imports.
+Pass: both Playwright passes report every test passed and the second writes no new snapshot. A deliberate
+pixel change needs its screenshot name added to `e2e/visual-changes.txt`. `e2e/icons.spec.ts` covers
+every lucide icon the app imports.
 
 ### docs (bun, root)
 
 ```sh
 bun install --frozen-lockfile && bun dedupe --check && bun run validate
+npx --yes @redocly/cli@1.25.11 lint api-docs.yaml   # as CI; warnings are allowed
 ```
 
 Then serve it. For each of `docs` and `docs:dev`: `bun run <script> &`, wait until
@@ -104,29 +106,31 @@ again (this is CI's `spec` job loop). If 3001 is taken, append `--port <free por
 ```sh
 docker buildx build --load --platform linux/amd64 -t deps-api .
 docker buildx build --load --platform linux/amd64 -t deps-db database
-DB_HOST=host.docker.internal DB_PORT=55432 DB_USER=geo DB_PASSWORD=geo DB_NAME=geocoding_db \
+docker run -d --name deps-db -e POSTGRES_USER=geo -e POSTGRES_PASSWORD=geo -e POSTGRES_DB=geocoding_db \
+  -p 127.0.0.1:55433:5432 deps-db
+docker exec deps-db pg_isready -U geo -d geocoding_db      # repeat until ready
+DB_HOST=host.docker.internal DB_PORT=55433 DB_USER=geo DB_PASSWORD=geo DB_NAME=geocoding_db \
   bash scripts/container-smoke.sh deps-api
+docker exec deps-db psql -U geo -d geocoding_db -tAc "select extname, extversion from pg_extension"
+docker rm -f deps-db
 ```
 
-Use the Postgres from the api section. The smoke runs the built image and checks `/health`, the app shell
-at `/` and `/admin`, the JS bundle, and that the API rejects a request with no key. On Linux, run it with
-`SMOKE_DOCKER_ARGS=--network host SMOKE_URL=http://127.0.0.1:8080 DB_HOST=127.0.0.1` instead, as CI does.
-Re-scan each built image with trivy afterwards. For `database/Dockerfile` the build is the whole check
-an agent can run: a Postgres major or an extension upgrade on the real volume is a planning issue.
+This runs the two images together, as production does: the API image migrates the freshly built DB image,
+then the smoke checks `/health`, the app shell at `/` and `/admin`, the JS bundle, and that the API rejects
+a request with no key. `pg_extension` must list `postgis`, `vector` and `pg_trgm`. On Linux, run the smoke
+with `SMOKE_DOCKER_ARGS=--network host SMOKE_URL=http://127.0.0.1:8080 DB_HOST=127.0.0.1` instead, as CI
+does. Re-scan each built image with trivy afterwards. `docker compose up` isn't used: the compose file only
+wires these two images together and needs the unpacked ZIP CSV. A Postgres major or an extension upgrade on
+the real data volume is a planning issue.
 
 ## PR conventions
 
-- Branch `chore/deps-<job>-<YYYY-MM-DD>` from `origin/main`. Stage explicit paths only.
 - Title: `chore(deps): security fixes <YYYY-MM-DD>` (security) or `chore(deps): dependency updates <YYYY-MM-DD>` (upgrades).
 - Body: the `/pr` skill's template (Why, Summary, Evidence, Merge Danger). Put deps-run's **Changes** and
-  **Escalated** tables in Summary and the **Validation** commands and results in Evidence. Write it to a
-  file, pass `--body-file`, then check it with `gh pr view`.
+  **Escalated** tables in Summary and the **Validation** commands and results in Evidence.
 - Refs: link the run's issue if there is one (`Closes #N`, as earlier sweeps did). With no issue, leave the
   line out.
-- No AI attribution: no `Co-Authored-By` trailer and no generated-with footer.
 - Escalations that need a planning issue: `gh issue create` with the `dependencies` and `needs-triage` labels.
-- If an earlier `chore/deps-*` PR is still open, drop the rows it already moves (read its diff) and say so
-  in the body.
 
 ## Standing holds
 
