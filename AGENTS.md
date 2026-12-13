@@ -13,3 +13,7 @@ The five default triage roles, each label named after its role. See `docs/agents
 ### Domain docs
 
 Single-context: `CONTEXT.md` and `docs/adr/` at the repo root (neither exists yet; `/domain-modeling` creates them when needed). See `docs/agents/domain.md`.
+
+### Dependency runs
+
+Units, validation and PR conventions for `deps-run` / `deps-audit`: `.workflow/automations/deps/units.md`.
