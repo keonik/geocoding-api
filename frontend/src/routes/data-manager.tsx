@@ -112,6 +112,14 @@ function DataManager() {
   
   const fileInputRef = useRef<HTMLInputElement>(null)
   const bulkFileInputRef = useRef<HTMLInputElement>(null)
+  const bulkDialogRef = useRef<HTMLDivElement>(null)
+  const wasUploading = useRef(false)
+
+  // The Upload button disables itself while focused; keep focus in the dialog.
+  useEffect(() => {
+    if (wasUploading.current && !uploading) bulkDialogRef.current?.focus()
+    wasUploading.current = uploading
+  }, [uploading])
 
   useEffect(() => {
     loadData()
@@ -762,7 +770,7 @@ function DataManager() {
           setBulkUploadResults([])
         }
       }}>
-        <DialogContent className="max-w-2xl">
+        <DialogContent ref={bulkDialogRef} className="max-w-2xl">
           <DialogHeader>
             <DialogTitle>Bulk Upload Datasets</DialogTitle>
             <DialogDescription>
