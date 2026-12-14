@@ -35,4 +35,6 @@ test('bulk upload reports overall progress per file', async ({ page }) => {
   await release()
   await expect(page.locator('[data-sonner-toast]')).toHaveText('All 2 files uploaded successfully!')
   await expect(dialog.getByRole('progressbar')).toHaveCount(0)
+  // The disabled Upload button must not leave focus on <body>.
+  expect(await page.evaluate(() => document.activeElement?.getAttribute('role'))).toBe('dialog')
 })
