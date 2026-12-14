@@ -7,6 +7,7 @@ Checked 2026-12-14 at `keonik/geocoding-api@a06e152`.
 | Agent setup: issue tracker, triage labels, domain docs | `AGENTS.md`, `docs/agents/` |
 | How to build, test and validate (every CI step, locally) | `.agents/run.md` |
 | Dependency update policy, risk tiers, pinned exceptions | `.workflow/automations/deps/units.md` |
+| Workarounds waiting on an upstream fix, unfixed findings we accepted | [dependency holds](problem-dependency-holds.md) |
 | Endpoints and request shapes | `api-docs.yaml` (the OpenAPI contract), served at `/docs` |
 | Features, env vars, data loading | `README.md` (partly stale, see [doc drift](problem-doc-drift.md)) |
 | Data sources and attribution | `README.md`, Data Sources and Attribution |

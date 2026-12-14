@@ -2,6 +2,7 @@
 
 Mode: safe-path            <!-- a push to main deploys, so a person merges every deps PR -->
 Validation: see .agents/run.md   <!-- images also get a trivy re-scan of both built images -->
+Holds: wiki/problem-dependency-holds.md
 
 ## Risk tiers
 - Tier 2: TanStack Router, Vite (frontend: they change what renders)
