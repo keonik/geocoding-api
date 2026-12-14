@@ -19,3 +19,5 @@ Single-context: `CONTEXT.md` and `docs/adr/` at the repo root (neither exists ye
 `.workflow/automations/deps/units.md`: mode, risk tiers and exceptions for the `dependencies` skill.
 
 Run and validate steps: `.agents/run.md`
+
+Agent memory (decisions, recurring problems, doc drift): `wiki/index.md`. Read it before working here.
