@@ -1,3 +1,10 @@
+---
+type: problem
+summary: Migrations, tests and queries that damaged or dropped data while reporting success, by PR, and the lessons.
+status: active
+date: 2026-12-14
+---
+
 # Recurring problem: wrong data with no error
 
 Most serious bugs in this repo's history returned success while damaging, dropping or duplicating data. The PR bodies below tell each story with evidence; read them rather than this summary before touching the same area.

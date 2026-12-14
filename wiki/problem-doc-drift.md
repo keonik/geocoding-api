@@ -1,3 +1,10 @@
+---
+type: problem
+summary: Where the docs disagreed with the code on 2026-12-14.
+status: active
+date: 2026-12-14
+---
+
 # Recurring problem: doc drift
 
 Found 2026-12-14 at `keonik/geocoding-api@a06e152`. Fix one when you touch it, then strike it here with a dated note.

@@ -1,3 +1,10 @@
+---
+type: decision
+summary: Every push to main deploys to production with no CI gate, so merge only what you'd deploy and have a person merge dependency PRs.
+status: active
+date: 2026-12-14
+---
+
 # Decision: a push to main deploys
 
 As of 2026-12-14 (`keonik/geocoding-api@a06e152`), every push to `main` goes to production. Coolify reacts to the push directly; CI runs alongside and does not gate it. The header comment of `.github/workflows/ci.yml` says CI exists to turn a broken deploy into a red mark within minutes.

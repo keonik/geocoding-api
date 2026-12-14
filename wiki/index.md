@@ -17,8 +17,4 @@ Agent memory for this repo: short, interlinked pages that future sessions read b
 
 ## Conventions
 
-- One page per thing: a decision, a recurring problem or a subsystem. Link related pages.
-- Cite sources (issues, PRs, docs); don't copy them. If a fact lives in `AGENTS.md`, `.agents/run.md` or `docs/`, link to it.
-- Date every claim and cite `keonik/geocoding-api@<sha>` for claims about code. Never write a bare "currently".
-- When something changes, add a new dated claim and mark the old one _superseded_. Leave the old text as written.
-- Public repo: nothing personal or host-specific (hostnames, IPs, machines, private repos).
+Pages follow the `wiki` skill (keonik/skills). Cite code as `keonik/geocoding-api@<sha>`.
