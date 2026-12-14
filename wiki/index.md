@@ -14,6 +14,7 @@ Agent memory for this repo: short, interlinked pages that future sessions read b
 
 - [Wrong data with no error](problem-silent-wrong-data.md): migrations, tests and queries that damaged or dropped data while reporting success.
 - [Doc drift](problem-doc-drift.md): where the docs disagree with the code, found 2026-12-14.
+- [Dependency holds](problem-dependency-holds.md): dependency fixes waiting on upstream, and the workarounds to remove when they land.
 
 ## Conventions
 
