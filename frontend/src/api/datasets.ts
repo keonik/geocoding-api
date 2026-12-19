@@ -122,7 +122,6 @@ export const datasetAPI = {
     let successCount = 0
     let failCount = 0
     
-    // Helper function to upload a single file with retry logic
     const uploadSingleFile = async (
       file: File, 
       retryCount = 0
@@ -130,7 +129,6 @@ export const datasetAPI = {
       const maxRetries = 2
       const timeout = 10 * 60 * 1000 // 10 minutes per file (for very large files)
       
-      // Extract county name from filename
       const countyMatch = file.name.match(/^([a-zA-Z]+)/i)
       const county = countyMatch 
         ? countyMatch[1].charAt(0).toUpperCase() + countyMatch[1].slice(1).toLowerCase()
@@ -148,8 +146,7 @@ export const datasetAPI = {
         let lastProgressTime = Date.now()
         let progressCheckInterval: ReturnType<typeof setInterval> | null = null
         
-        // Set up stall detection - if no progress for 2 minutes, retry
-        const stallTimeout = 2 * 60 * 1000 // 2 minutes
+        const stallTimeout = 2 * 60 * 1000
         progressCheckInterval = setInterval(() => {
           const now = Date.now()
           if (now - lastProgressTime > stallTimeout) {
@@ -160,7 +157,6 @@ export const datasetAPI = {
             
             if (retryCount < maxRetries) {
               console.log(`[Upload] Retrying ${file.name} (attempt ${retryCount + 2}/${maxRetries + 1})`)
-              // Wait a bit before retrying
               setTimeout(() => {
                 uploadSingleFile(file, retryCount + 1)
                   .then(resolve)
@@ -170,7 +166,7 @@ export const datasetAPI = {
               resolve({ success: false, error: 'Upload stalled - connection timeout' })
             }
           }
-        }, 10000) // Check every 10 seconds
+        }, 10000)
         
         xhr.upload.onprogress = (event) => {
           lastProgressTime = Date.now()
@@ -178,15 +174,12 @@ export const datasetAPI = {
             const percent = Math.round((event.loaded / event.total) * 100)
             callbacks.onFileProgress(file.name, event.loaded, event.total, percent)
             
-            // When upload reaches 100%, show that we're waiting for server
             if (percent === 100) {
-              // Signal that we're now in "saving" phase
               callbacks.onFileProgress(file.name, event.loaded, event.total, 100)
             }
           }
         }
         
-        // When all bytes are sent, we enter the "saving" phase
         xhr.upload.onload = () => {
           lastProgressTime = Date.now() // Reset timer since we're now in server processing phase
           // Signal saving phase - use -1 as a special marker
@@ -327,10 +320,8 @@ export const datasetAPI = {
   ): { abort: () => void } => {
     const xhr = new XMLHttpRequest()
     
-    // Get auth token
     const token = localStorage.getItem('authToken')
     
-    // Track upload progress
     xhr.upload.onprogress = (event) => {
       if (event.lengthComputable) {
         const percent = Math.round((event.loaded / event.total) * 100)
@@ -338,7 +329,6 @@ export const datasetAPI = {
       }
     }
     
-    // Handle completion
     xhr.onload = () => {
       try {
         const response = JSON.parse(xhr.responseText)
@@ -352,7 +342,6 @@ export const datasetAPI = {
       }
     }
     
-    // Handle errors
     xhr.onerror = () => {
       onError(new Error('Network error during upload'))
     }
@@ -361,7 +350,6 @@ export const datasetAPI = {
       onError(new Error('Upload cancelled'))
     }
     
-    // Open and send
     xhr.open('POST', '/api/v1/admin/datasets/upload-bulk')
     if (token) {
       xhr.setRequestHeader('Authorization', `Bearer ${token}`)
@@ -380,7 +368,6 @@ export const datasetAPI = {
   uploadBulkStream: (formData: FormData, callbacks: StreamUploadCallbacks): AbortController => {
     const controller = new AbortController()
     
-    // Get auth token from localStorage
     const token = localStorage.getItem('authToken')
     
     fetch('/api/v1/admin/datasets/upload-bulk-stream', {

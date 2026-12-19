@@ -11,10 +11,8 @@ export class APIError extends Error {
   }
 }
 
-// Handle authentication errors globally
 function handleAuthError(error: APIError) {
   if (error.status === 401) {
-    // Token is expired or invalid, clear it and redirect to login
     localStorage.removeItem('authToken')
     window.location.href = '/auth/signin'
   }
@@ -57,13 +55,11 @@ export async function fetchAPI<T>(
     throw new APIError(0, 'Network error: Could not connect to server')
   }
 
-  // Check if response has content
   const contentType = response.headers.get('content-type')
   const contentLength = response.headers.get('content-length')
   
   let data: T
   
-  // Try to parse JSON response
   if (contentType?.includes('application/json') || contentLength !== '0') {
     try {
       const text = await response.text()
@@ -80,7 +76,6 @@ export async function fetchAPI<T>(
       )
     }
   } else {
-    // No content
     if (!response.ok) {
       throw new APIError(response.status, `Request failed with status ${response.status}`)
     }
@@ -94,7 +89,6 @@ export async function fetchAPI<T>(
       data
     )
     
-    // Handle auth errors globally
     handleAuthError(apiError)
     
     throw apiError

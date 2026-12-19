@@ -1,4 +1,3 @@
-// API Response types
 export interface APIResponse<T> {
   success: boolean
   data?: T
@@ -6,7 +5,6 @@ export interface APIResponse<T> {
   message?: string
 }
 
-// User types
 export interface User {
   id: number
   email: string
@@ -34,7 +32,6 @@ export interface AuthResponse {
   user: User
 }
 
-// API Key types
 export interface APIKey {
   id: string
   user_id: number
@@ -60,7 +57,6 @@ export interface APIKeysResponse {
   count: number
 }
 
-// Usage types
 export interface UsageSummary {
   user_id: number
   month: string
