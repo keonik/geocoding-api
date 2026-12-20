@@ -19,8 +19,8 @@ docker exec pg pg_isready -U geo -d geocoding_db      # repeat until ready
 - **API vs main:** builds and runs both binaries, each migrating and loading its own empty database, and
   compares their responses (`apicompare/`). `docker exec pg createdb -U geo geocoding_base`, then
   `DB_HOST=127.0.0.1 DB_PORT=55432 DB_USER=geo DB_PASSWORD=geo BASE_DB_NAME=geocoding_base NEW_DB_NAME=geocoding_db bash scripts/api-compare.sh <base> .`
-- **Frontend checks** (in `frontend/`): `bun install --frozen-lockfile && bunx tsc -b && bunx eslint . && bun run test && bunx vite build`.
-  eslint warnings are allowed.
+- **Frontend checks** (in `frontend/`): `bun install --frozen-lockfile && bun run check && bun run lint && bun run test && bunx vite build`.
+  `bun lint` warnings are allowed (5 today).
 - **Browser tests vs main** (in `frontend/`): screenshots against main's build in Chromium and WebKit, plus
   the Vite dev-server HMR test. `(cd <base>/frontend && bun install --frozen-lockfile && bun run build)`,
   `bun run build && bun run e2e:install`, then `bash e2e/compare-with-base.sh <base>/frontend <fresh dir>`.
