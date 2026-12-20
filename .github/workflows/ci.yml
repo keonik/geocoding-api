@@ -28,6 +28,12 @@ jobs:
       - name: Build
         run: go build ./...
 
+      - name: Comment ratchet
+        run: |
+          sudo npm install --global @ast-grep/cli
+          scripts/comments.test.sh
+          scripts/comments.sh check
+
       # Formatting drifts silently otherwise: twenty-three files had drifted
       # before this check existed, which buries real changes in whitespace
       # noise whenever someone's editor finally reformats one.
