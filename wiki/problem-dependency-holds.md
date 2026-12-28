@@ -9,7 +9,7 @@ date: 2026-12-28
 
 Checked on every security run by the `dependencies` skill. Add a row in the same PR that adds a workaround or accepts an unfixed finding. When a hold clears, the PR that removes the workaround moves its row to Cleared with the date and PR.
 
-Rows checked 2026-12-28 against `keonik/geocoding-api@f9cddce` plus this PR's changes; the result of each Check on that day is in brackets.
+Rows checked 2026-12-28 against `keonik/geocoding-api@f9cddce` plus PR #71; the result of each Check on that day is in brackets.
 
 ## Open
 
@@ -19,13 +19,13 @@ Rows checked 2026-12-28 against `keonik/geocoding-api@f9cddce` plus this PR's ch
 | semver 7.6.3, GHSA-rfgr-cjwv-66j6 (moderate, fixed in 7.8.6), via `@scalar/cli` > semver | 2026-12-21, PR #70 (accepted, not fixed) | `@scalar/cli`, up to 2.32.1 (the latest), pins semver 7.6.3 exactly, so no parent bump gets a fix and an override is not a safe-path change. Docs and CI tooling only; the root install is not shipped. No override. | `bun pm view @scalar/cli dependencies.semver` [`7.6.3`] | Nothing to remove; rescan (`bun audit`) after bumping `@scalar/cli`. |
 | gosu in `postgres:17` built with go1.24.6 (CVE-2025-68121 critical and 25 Go stdlib HIGHs) | 2026-12-13, PR #58 | Every `postgres:17` tag ships the same gosu 1.20 build. Workaround: rebuild gosu 1.20 (tag commit `29b939a`) with `golang:1.27-alpine` and copy it over the base one. Trivy also flags the rebuilt gosu's `golang.org/x/sys` v0.1.0 (CVE-2026-39824, Windows-only code); gosu master still requires v0.1.0. | `docker run --rm --pull always --entrypoint gosu postgres:17 --version` [`1.20 (go1.24.6 on linux/arm64; gc)`, unchanged] | The base gosu is built with a patched Go: delete the `gosu` build stage and its `COPY`, `database/Dockerfile` lines 1 to 7 and 9. |
 | Debian HIGH/CRITICAL findings in the DB image with no fixed package (libxml2 CVE-2026-6653 critical, libexpat1, util-linux, libmariadb3, libsqlite3-0, gdal, libcurl, postgis CVE-2026-73515, pgvector CVE-2026-103484 and others) | 2026-12-13, PR #58 (accepted, not fixed) | Debian or PGDG has not shipped a fix. | `docker build --pull -q -t geocoding-db database/ && trivy image -q --scanners vuln --pkg-types os --severity HIGH,CRITICAL geocoding-db` [127, 0 fixable] | Nothing to remove; rescan. A build on a freshly pulled base (`--pull`) picks up fixes. |
-| busybox 1.38.0-r9 in `alpine:latest`, the API image base (CVE-2026-124747 high, in `wget` FTP resume; CVE-2026-38753, CVE-2026-38755, CVE-2025-60876) | 2026-12-28, this PR (accepted, not fixed) | Alpine has fixed packages (up to r13) but the base image is not rebuilt. An `apk upgrade` step is a code change, outside safe-path. The image installs GNU `wget`, so its health check does not run busybox's. | `trivy image -q --image-src remote --platform linux/amd64 --scanners vuln --ignore-unfixed alpine:latest` [12 findings, 4 CVEs, all busybox packages] | Nothing to remove; rescan. |
+| busybox 1.38.0-r9 in `alpine:latest`, the API image base (CVE-2026-124747 high, in `wget` FTP resume; CVE-2026-38753, CVE-2026-38755, CVE-2025-60876) | 2026-12-28, PR #71 (accepted, not fixed) | Alpine has fixed packages (up to r13) but the base image is not rebuilt. An `apk upgrade` step is a code change, outside safe-path. The image installs GNU `wget`, so its health check does not run busybox's. | `trivy image -q --image-src remote --platform linux/amd64 --scanners vuln --ignore-unfixed alpine:latest` [12 findings, 4 CVEs, all busybox packages] | Nothing to remove; rescan. |
 
 ## Cleared
 
 | Hold | Cleared | By |
 | --- | --- | --- |
-| glob 7.2.3, GHSA-c6wh-w8c3-cv3g | 2026-12-28: the advisory now covers only 14.0.0 to 14.0.5, so 7.2.3 is not affected | this PR (nothing to remove) |
-| Debian packages in `postgres:17` behind security fixes (glibc, openssl, zstd) | 2026-12-28: the base reports 0 fixable | this PR (removed `apt-get upgrade -y` from `database/Dockerfile`) |
+| glob 7.2.3, GHSA-c6wh-w8c3-cv3g | 2026-12-28: the advisory now covers only 14.0.0 to 14.0.5, so 7.2.3 is not affected | PR #71 (nothing to remove) |
+| Debian packages in `postgres:17` behind security fixes (glibc, openssl, zstd) | 2026-12-28: the base reports 0 fixable | PR #71 (removed `apt-get upgrade -y` from `database/Dockerfile`) |
 
 Related: [push deploys](decision-push-deploys.md) (a person merges every dependency PR), [knowledge map](knowledge-map.md).
