@@ -8,8 +8,7 @@ RUN CGO_ENABLED=0 GOOS=$TARGETOS GOARCH=$TARGETARCH go install -trimpath -ldflag
 FROM postgres:17
 COPY --from=gosu /out/gosu /usr/local/bin/gosu
 
-# Pick up Debian security fixes the base image doesn't have yet, then install PostGIS and pgvector
-RUN apt-get update && apt-get upgrade -y && apt-get install -y \
+RUN apt-get update && apt-get install -y \
   postgresql-17-postgis-3 \
   postgresql-17-pgvector \
   && rm -rf /var/lib/apt/lists/*
