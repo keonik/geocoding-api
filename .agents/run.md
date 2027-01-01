@@ -26,7 +26,7 @@ docker exec pg pg_isready -U geo -d geocoding_db      # repeat until ready
   `bun run build && bun run e2e:install`, then `bash e2e/compare-with-base.sh <base>/frontend <fresh dir>`.
   Every test passes and no new snapshot is written; a deliberate pixel change goes in `e2e/visual-changes.txt`.
 - **Docs checks** (repo root): `bun install --frozen-lockfile && bun run validate`, then
-  `npx --yes @redocly/cli@1.25.11 lint api-docs.yaml`. Then for `docs` and `docs:dev`: start it, wait until
+  `npx --yes @redocly/cli@1.34.25 lint api-docs.yaml`. Then for `docs` and `docs:dev`: start it, wait until
   `curl -fsS http://127.0.0.1:3001/` shows `Scalar API Reference`, stop it, and check the port is free again.
 - **Images:** build both, then run the API image on the built DB image and smoke it (`/health`, app shell,
   JS bundle, `/admin` fallback, API rejects a missing key):
