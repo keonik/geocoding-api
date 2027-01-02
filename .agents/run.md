@@ -3,6 +3,16 @@
 CI (`.github/workflows/ci.yml`) runs every step below; run them locally the same way. Steps that compare
 with main need a main checkout: `git worktree add --detach <base> origin/main`.
 
+To run the app in a new clone, create `.env` once (the server refuses to start without `JWT_SECRET`, and
+warns without `DB_PASSWORD`), then `docker compose up -d postgres && go run .`:
+
+```sh
+test -f .env || { cp .env.example .env &&
+  printf 'JWT_SECRET=%s\nDB_PASSWORD=%s\nDB_PORT=8954\n' "$(openssl rand -hex 32)" "$(openssl rand -hex 24)" >> .env; }
+```
+
+The tests and scripts below generate their own `JWT_SECRET`.
+
 Needs: Go per `go.mod`, the latest Bun, Node ≥ 24 (`@scalar/cli`), Docker with buildx (`database/Dockerfile`
 uses a heredoc `COPY`), and a throwaway Postgres for the DB steps:
 

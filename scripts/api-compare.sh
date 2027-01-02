@@ -6,7 +6,7 @@ logs=$(mktemp -d)
 pids=()
 trap 'kill ${pids[@]+"${pids[@]}"} 2>/dev/null || true' EXIT
 
-export JWT_SECRET=${JWT_SECRET:-api-compare-secret} RUN_MIGRATIONS_SYNC=true GO_ENV=test
+export JWT_SECRET=${JWT_SECRET:-$(openssl rand -hex 32)} RUN_MIGRATIONS_SYNC=true GO_ENV=test
 
 launch() { # dir port name database
   (cd "$1" && go build -o "$logs/$3" .)

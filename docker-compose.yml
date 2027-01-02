@@ -61,8 +61,7 @@ services:
       CORS_ORIGINS: ${CORS_ORIGINS}
 
       # Security (set these in your Coolify environment)
-      JWT_SECRET: ${JWT_SECRET:-change_this_in_production}
-      API_SECRET_KEY: ${API_SECRET_KEY:-change_this_in_production}
+      JWT_SECRET: ${JWT_SECRET:?set JWT_SECRET}
 
       # Admin Configuration
       ADMIN_EMAILS: ${ADMIN_EMAILS:-john.k.fay@gmail.com}

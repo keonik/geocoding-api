@@ -66,19 +66,26 @@ This will:
    sudo apt-get install gdal-bin
    ```
 
-2. **Start Docker services**
+2. **Create `.env` with generated secrets** (once per clone)
    ```bash
-   docker compose up -d db pgadmin
+   test -f .env || { cp .env.example .env &&
+     printf 'JWT_SECRET=%s\nDB_PASSWORD=%s\nDB_PORT=8954\n' "$(openssl rand -hex 32)" "$(openssl rand -hex 24)" >> .env; }
+   ```
+   A database volume created earlier keeps its old password: set `DB_PASSWORD` to that one.
+
+3. **Start Docker services**
+   ```bash
+   docker compose up -d postgres
    ```
 
-3. **Install Go dependencies**
+4. **Install Go dependencies**
    ```bash
    go mod download
    ```
 
-4. **Run the application**
+5. **Run the application**
    ```bash
-   go run main.go
+   go run .
    # or with hot reloading
    air
    ```
@@ -274,8 +281,10 @@ Loads ZIP code data from CSV file into the database.
 2. **Ensure the CSV file is present:**
    Make sure `georef-united-states-of-america-zc-point.csv` is in the project root.
 
-3. **Start the services:**
+3. **Create `.env` with generated secrets, then start the services:**
    ```bash
+   test -f .env || { cp .env.example .env &&
+     printf 'JWT_SECRET=%s\nDB_PASSWORD=%s\n' "$(openssl rand -hex 32)" "$(openssl rand -hex 24)" >> .env; }
    docker-compose up -d
    ```
 
@@ -309,13 +318,14 @@ Loads ZIP code data from CSV file into the database.
 
 3. **Configure environment variables:**
    ```bash
-   cp .env.example .env
-   # Edit .env with your database configuration
+   test -f .env || { cp .env.example .env &&
+     printf 'JWT_SECRET=%s\nDB_PASSWORD=%s\n' "$(openssl rand -hex 32)" "$(openssl rand -hex 24)" >> .env; }
+   # Edit .env: set DB_PASSWORD to your database password, and DB_HOST/DB_PORT if needed
    ```
 
 4. **Run the application:**
    ```bash
-   go run main.go
+   go run .
    ```
 
 5. **Load the ZIP code data:**
@@ -330,7 +340,8 @@ Loads ZIP code data from CSV file into the database.
 | `DB_HOST` | PostgreSQL host | `localhost` |
 | `DB_PORT` | PostgreSQL port | `5432` |
 | `DB_USER` | PostgreSQL username | `postgres` |
-| `DB_PASSWORD` | PostgreSQL password | `postgres` |
+| `DB_PASSWORD` | PostgreSQL password; set it, the server warns when it is unset | `postgres` |
+| `JWT_SECRET` | Signs login tokens, at least 32 bytes (`openssl rand -hex 32`) | none, required |
 | `DB_NAME` | PostgreSQL database name | `geocoding_db` |
 | `DB_SSLMODE` | PostgreSQL SSL mode | `disable` |
 | `PORT` | API server port | `8080` |
@@ -418,7 +429,7 @@ The application automatically downloads address data from the [Ohio LBRS](https:
 # Force re-download and conversion
 # Delete cached files and restart the application
 rm -rf oh/* cache/*
-go run main.go
+go run .
 ```
 
 ### **Alternative: golang-migrate (Optional)**

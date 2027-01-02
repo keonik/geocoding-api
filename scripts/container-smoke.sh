@@ -9,7 +9,7 @@ read -r -a args <<<"${SMOKE_DOCKER_ARGS:--p 127.0.0.1:$port:8080}"
 
 docker run -d --name "$name" "${args[@]}" -e PORT=8080 -e RUN_MIGRATIONS_SYNC=true \
   -e DB_HOST -e DB_PORT -e DB_USER -e DB_PASSWORD -e DB_NAME -e DB_SSLMODE=disable \
-  -e JWT_SECRET=smoke-secret "$image" >/dev/null
+  -e JWT_SECRET="$(openssl rand -hex 32)" "$image" >/dev/null
 trap 'docker rm -f "$name" >/dev/null 2>&1 || true' EXIT
 
 fail() {

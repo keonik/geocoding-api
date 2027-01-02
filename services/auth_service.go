@@ -42,10 +42,9 @@ type JWTClaims struct {
 
 // GenerateJWT creates a new JWT token for a user
 func (as *AuthService) GenerateJWT(user *models.User) (string, error) {
-	// Get JWT secret from environment or use default for development
-	secret := os.Getenv("JWT_SECRET")
-	if secret == "" {
-		secret = "your-secret-key-change-in-production"
+	secret, err := JWTSecret()
+	if err != nil {
+		return "", err
 	}
 
 	// Create claims with user data
@@ -63,7 +62,7 @@ func (as *AuthService) GenerateJWT(user *models.User) (string, error) {
 	token := jwt.NewWithClaims(jwt.SigningMethodHS256, claims)
 
 	// Sign token with secret
-	tokenString, err := token.SignedString([]byte(secret))
+	tokenString, err := token.SignedString(secret)
 	if err != nil {
 		return "", fmt.Errorf("failed to sign token: %w", err)
 	}
@@ -73,10 +72,9 @@ func (as *AuthService) GenerateJWT(user *models.User) (string, error) {
 
 // ValidateJWT validates a JWT token and returns the claims
 func (as *AuthService) ValidateJWT(tokenString string) (*JWTClaims, error) {
-	// Get JWT secret from environment or use default for development
-	secret := os.Getenv("JWT_SECRET")
-	if secret == "" {
-		secret = "your-secret-key-change-in-production"
+	secret, err := JWTSecret()
+	if err != nil {
+		return nil, err
 	}
 
 	// Parse token
@@ -88,7 +86,7 @@ func (as *AuthService) ValidateJWT(tokenString string) (*JWTClaims, error) {
 		if _, ok := token.Method.(*jwt.SigningMethodHMAC); !ok {
 			return nil, fmt.Errorf("unexpected signing method: %v", token.Header["alg"])
 		}
-		return []byte(secret), nil
+		return secret, nil
 	}, jwt.WithValidMethods([]string{jwt.SigningMethodHS256.Alg()}))
 
 	if err != nil {

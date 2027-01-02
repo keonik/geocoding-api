@@ -13,7 +13,6 @@ DB_NAME=geocoding_db
 
 # Security (Generate with: openssl rand -hex 32)
 JWT_SECRET=<generate-32-char-secret>
-API_SECRET_KEY=<generate-32-char-secret>
 
 # Application
 GO_ENV=production
@@ -29,9 +28,6 @@ API_PORT=8080
 openssl rand -base64 24
 
 # Generate JWT secret (32 chars hex)
-openssl rand -hex 32
-
-# Generate API secret (32 chars hex)  
 openssl rand -hex 32
 ```
 
@@ -77,11 +73,7 @@ openssl rand -hex 32
 
 ## ⚠️ Production Warnings
 
-The app will now warn you if:
-- Using default `JWT_SECRET` in production
-- Using default `API_SECRET_KEY` in production
-- Database connection issues
-- Missing critical environment variables
+The app refuses to start if `JWT_SECRET` is missing, shorter than 32 bytes or a known placeholder. It warns if `DB_PASSWORD` is unset.
 
 ## 🧪 Test Before Deploy
 

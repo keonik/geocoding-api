@@ -17,7 +17,7 @@ import (
 // signed-in user at once -- so it is asserted rather than assumed. The token
 // below is built the way v3 built one: raw numeric claims, no NumericDate.
 func TestTokensSignedByTheOldLibraryStillValidate(t *testing.T) {
-	t.Setenv("JWT_SECRET", "compat-test-secret")
+	secret := setGeneratedJWTSecret(t)
 
 	legacy := jwt.NewWithClaims(jwt.SigningMethodHS256, jwt.MapClaims{
 		"user_id":  42,
@@ -26,7 +26,7 @@ func TestTokensSignedByTheOldLibraryStillValidate(t *testing.T) {
 		"exp":      time.Now().Add(time.Hour).Unix(),
 		"iat":      time.Now().Add(-time.Minute).Unix(),
 	})
-	tokenString, err := legacy.SignedString([]byte("compat-test-secret"))
+	tokenString, err := legacy.SignedString(secret)
 	if err != nil {
 		t.Fatalf("sign legacy token: %v", err)
 	}
@@ -42,7 +42,7 @@ func TestTokensSignedByTheOldLibraryStillValidate(t *testing.T) {
 
 // Round trip through the new code path.
 func TestGeneratedTokenValidates(t *testing.T) {
-	t.Setenv("JWT_SECRET", "compat-test-secret")
+	setGeneratedJWTSecret(t)
 
 	token, err := Auth.GenerateJWT(&models.User{ID: 7, Email: "user@example.com", IsAdmin: false})
 	if err != nil {
@@ -60,7 +60,7 @@ func TestGeneratedTokenValidates(t *testing.T) {
 // v3 did not check expiry unless asked; v5 does it by default. Confirm an
 // expired token is actually refused rather than silently accepted.
 func TestExpiredTokenIsRejected(t *testing.T) {
-	t.Setenv("JWT_SECRET", "compat-test-secret")
+	secret := setGeneratedJWTSecret(t)
 
 	expired := jwt.NewWithClaims(jwt.SigningMethodHS256, jwt.MapClaims{
 		"user_id": 1,
@@ -68,7 +68,7 @@ func TestExpiredTokenIsRejected(t *testing.T) {
 		"exp":     time.Now().Add(-time.Hour).Unix(),
 		"iat":     time.Now().Add(-2 * time.Hour).Unix(),
 	})
-	tokenString, _ := expired.SignedString([]byte("compat-test-secret"))
+	tokenString, _ := expired.SignedString(secret)
 
 	if _, err := Auth.ValidateJWT(tokenString); err == nil {
 		t.Error("an expired token was accepted")
@@ -79,7 +79,7 @@ func TestExpiredTokenIsRejected(t *testing.T) {
 // with a key it should not use. WithValidMethods makes the refusal a parse
 // option rather than a check the keyfunc has to remember to perform.
 func TestAlgorithmConfusionIsRejected(t *testing.T) {
-	t.Setenv("JWT_SECRET", "compat-test-secret")
+	setGeneratedJWTSecret(t)
 
 	none := jwt.NewWithClaims(jwt.SigningMethodNone, jwt.MapClaims{
 		"user_id":  1,
@@ -100,7 +100,7 @@ func TestAlgorithmConfusionIsRejected(t *testing.T) {
 // A token signed with the wrong key must fail regardless of how well formed it
 // is otherwise.
 func TestWrongSecretIsRejected(t *testing.T) {
-	t.Setenv("JWT_SECRET", "compat-test-secret")
+	setGeneratedJWTSecret(t)
 
 	forged := jwt.NewWithClaims(jwt.SigningMethodHS256, jwt.MapClaims{
 		"user_id":  1,

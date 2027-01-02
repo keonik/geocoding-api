@@ -26,14 +26,8 @@ func main() {
 		log.Println("No .env file found, using system environment variables")
 	}
 
-	// Warn about insecure defaults in production
-	if os.Getenv("GO_ENV") == "production" {
-		if os.Getenv("JWT_SECRET") == "change_this_in_production" || os.Getenv("JWT_SECRET") == "" {
-			log.Println("WARNING: Using default JWT_SECRET in production! Set a secure value.")
-		}
-		if os.Getenv("API_SECRET_KEY") == "change_this_in_production" || os.Getenv("API_SECRET_KEY") == "" {
-			log.Println("WARNING: Using default API_SECRET_KEY in production! Set a secure value.")
-		}
+	if _, err := services.JWTSecret(); err != nil {
+		log.Fatalf("Refusing to start: %v", err)
 	}
 
 	// Initialize database connection
