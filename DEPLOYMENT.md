@@ -35,6 +35,9 @@ JWT_SECRET=<generate-32-char-secret>
 
 **Optional:**
 ```bash
+# Admin accounts, comma-separated; unset means nobody is made an admin
+ADMIN_EMAILS=<admin-email>
+
 # Ports (Coolify will auto-assign if not set)
 API_PORT=8080
 API_EXTERNAL_PORT=8080

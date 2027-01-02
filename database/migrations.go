@@ -578,12 +578,6 @@ func addAdminRole() error {
 
 	-- Create index for admin queries
 	CREATE INDEX IF NOT EXISTS idx_users_is_admin ON users(is_admin);
-	
-	-- Set first user as admin if no admins exist
-	UPDATE users 
-	SET is_admin = TRUE 
-	WHERE id = (SELECT MIN(id) FROM users) 
-	AND NOT EXISTS (SELECT 1 FROM users WHERE is_admin = TRUE);
 	`
 
 	_, err := DB.Exec(query)

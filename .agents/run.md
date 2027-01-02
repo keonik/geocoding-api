@@ -11,6 +11,8 @@ test -f .env || { cp .env.example .env &&
   printf 'JWT_SECRET=%s\nDB_PASSWORD=%s\nDB_PORT=8954\n' "$(openssl rand -hex 32)" "$(openssl rand -hex 24)" >> .env; }
 ```
 
+Nobody is an admin unless `ADMIN_EMAILS` in `.env` lists their account (README, Quick Start).
+
 The tests and scripts below generate their own `JWT_SECRET`.
 
 Needs: Go per `go.mod`, the latest Bun, Node ≥ 24 (`@scalar/cli`), Docker with buildx (`database/Dockerfile`
