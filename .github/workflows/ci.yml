@@ -102,10 +102,10 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      # api-docs.yaml is a compiled contract, not documentation: gameplan
-      # generates its client from it with openapi-typescript, so a malformed
-      # spec breaks a different repository's build. Duplicate keys parse fine
-      # in most YAML loaders and are caught here.
+      # api-docs.yaml is a compiled contract, not documentation: clients are
+      # generated from it with openapi-typescript, so a malformed spec breaks
+      # their builds. Duplicate keys parse fine in most YAML loaders and are
+      # caught here.
       - name: Lint OpenAPI description
         run: npx --yes @redocly/cli@1.25.11 lint api-docs.yaml
 
