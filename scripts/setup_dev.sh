@@ -102,17 +102,21 @@ mkdir -p oh cache test_conversion
 echo "✅ Directories created"
 echo ""
 
+if [ ! -f .env ]; then
+    cp .env.example .env
+    printf 'JWT_SECRET=%s\nDB_PASSWORD=%s\nDB_PORT=8954\n' "$(openssl rand -hex 32)" "$(openssl rand -hex 24)" >> .env
+    echo "✅ Created .env with generated secrets"
+    echo ""
+fi
+
 # Start Docker services
-echo "Starting Docker services (PostgreSQL + pgAdmin)..."
-docker compose up -d db pgadmin
+echo "Starting Docker services (PostgreSQL)..."
+docker compose up -d postgres
 if [ $? -eq 0 ]; then
     echo "✅ Docker services started"
     echo ""
     echo "Services available at:"
     echo "  - PostgreSQL: localhost:8954"
-    echo "  - pgAdmin: http://localhost:5050"
-    echo "    Email: admin@admin.com"
-    echo "    Password: admin"
 else
     echo "❌ Failed to start Docker services"
     exit 1
@@ -125,7 +129,7 @@ sleep 5
 
 # Check database connection
 echo "Testing database connection..."
-until docker compose exec -T db pg_isready -U postgres &> /dev/null; do
+until docker compose exec -T postgres pg_isready -U geocoding_user &> /dev/null; do
     echo "Waiting for database..."
     sleep 2
 done
@@ -147,7 +151,7 @@ echo "✅ Setup complete!"
 echo ""
 echo "Next steps:"
 echo "  1. Start the development server:"
-echo "     go run main.go"
+echo "     go run ."
 echo ""
 echo "  2. Or use air for hot reloading:"
 echo "     air"

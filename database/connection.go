@@ -18,7 +18,7 @@ func InitDB() error {
 	host := getEnv("DB_HOST", "localhost")
 	port := getEnv("DB_PORT", "5432")
 	user := getEnv("DB_USER", "postgres")
-	password := getEnv("DB_PASSWORD", "postgres")
+	password := dbPassword()
 	dbname := getEnv("DB_NAME", "geocoding_db")
 	sslmode := getEnv("DB_SSLMODE", "disable")
 
@@ -77,6 +77,14 @@ func CloseDB() error {
 		return DB.Close()
 	}
 	return nil
+}
+
+func dbPassword() string {
+	if password := os.Getenv("DB_PASSWORD"); password != "" {
+		return password
+	}
+	log.Println("WARNING: DB_PASSWORD is not set; using the development default. Set DB_PASSWORD.")
+	return "postgres"
 }
 
 // getEnv gets an environment variable with a default fallback

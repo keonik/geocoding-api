@@ -31,7 +31,6 @@ DB_NAME=geocoding_db
 
 # Security (CRITICAL - Generate secure keys!)
 JWT_SECRET=<generate-32-char-secret>
-API_SECRET_KEY=<generate-32-char-secret>
 ```
 
 **Optional:**
@@ -60,9 +59,6 @@ Coolify will automatically:
 #### Generate Secure Secrets
 ```bash
 # Generate JWT Secret (32 chars)
-openssl rand -hex 32
-
-# Generate API Secret (32 chars)
 openssl rand -hex 32
 
 # Generate DB Password (24 chars)
@@ -150,7 +146,6 @@ docker exec -i geocoding_db psql -U geocoding_user geocoding_db < backup.sql
 3. **API Key Authentication Failed**
    - Verify JWT_SECRET is set consistently
    - Check API key is active in database
-   - Validate API_SECRET_KEY configuration
 
 #### Debug Commands
 ```bash

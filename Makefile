@@ -92,10 +92,10 @@ test-all:
 
 # Database migration commands (using golang-migrate)
 migrate-up:
-	migrate -path migrations -database "postgres://postgres:postgres@localhost:8954/geocoding_db?sslmode=disable" up
+	migrate -path migrations -database "postgres://$${DB_USER:-geocoding_user}:$${DB_PASSWORD:?set DB_PASSWORD}@localhost:8954/geocoding_db?sslmode=disable" up
 
 migrate-down:
-	migrate -path migrations -database "postgres://postgres:postgres@localhost:8954/geocoding_db?sslmode=disable" down
+	migrate -path migrations -database "postgres://$${DB_USER:-geocoding_user}:$${DB_PASSWORD:?set DB_PASSWORD}@localhost:8954/geocoding_db?sslmode=disable" down
 
 migrate-create:
 	@read -p "Enter migration name: " name; \
@@ -103,4 +103,4 @@ migrate-create:
 
 # Check migration status
 migrate-version:
-	migrate -path migrations -database "postgres://postgres:postgres@localhost:8954/geocoding_db?sslmode=disable" version
+	migrate -path migrations -database "postgres://$${DB_USER:-geocoding_user}:$${DB_PASSWORD:?set DB_PASSWORD}@localhost:8954/geocoding_db?sslmode=disable" version
