@@ -74,7 +74,12 @@ This will:
    A database volume created earlier keeps its old password: set `DB_PASSWORD` to that one.
 
    Nobody is an admin by default. For an admin account, set `ADMIN_EMAILS=you@example.com` in `.env`, start the
-   application, register that address, then restart and sign in again.
+   application (step 5), register that address, then restart the application and sign in:
+
+   ```bash
+   curl -X POST http://localhost:8080/api/v1/auth/register -H 'Content-Type: application/json' \
+     -d '{"email":"you@example.com","password":"<choose-a-password>","name":"Dev"}'
+   ```
 
 3. **Start Docker services**
    ```bash
