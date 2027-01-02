@@ -9,7 +9,7 @@
     "validate": "scalar document validate api-docs.yaml"
   },
   "devDependencies": {
-    "@scalar/cli": "^2.29.0"
+    "@scalar/cli": "^2.32.2"
   },
   "overrides": {
     "@quobix/vacuum": {
