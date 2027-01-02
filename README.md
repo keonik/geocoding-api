@@ -73,6 +73,14 @@ This will:
    ```
    A database volume created earlier keeps its old password: set `DB_PASSWORD` to that one.
 
+   Nobody is an admin by default. For an admin account, set `ADMIN_EMAILS=you@example.com` in `.env`, start the
+   application (step 5), register that address, then restart the application and sign in:
+
+   ```bash
+   curl -X POST http://localhost:8080/api/v1/auth/register -H 'Content-Type: application/json' \
+     -d '{"email":"you@example.com","password":"<choose-a-password>","name":"Dev"}'
+   ```
+
 3. **Start Docker services**
    ```bash
    docker compose up -d postgres
@@ -342,6 +350,7 @@ Loads ZIP code data from CSV file into the database.
 | `DB_USER` | PostgreSQL username | `postgres` |
 | `DB_PASSWORD` | PostgreSQL password; set it, the server warns when it is unset | `postgres` |
 | `JWT_SECRET` | Signs login tokens, at least 32 bytes (`openssl rand -hex 32`) | none, required |
+| `ADMIN_EMAILS` | Comma-separated emails of the accounts that are admins | none, nobody is made an admin |
 | `DB_NAME` | PostgreSQL database name | `geocoding_db` |
 | `DB_SSLMODE` | PostgreSQL SSL mode | `disable` |
 | `PORT` | API server port | `8080` |

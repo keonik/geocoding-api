@@ -64,7 +64,7 @@ services:
       JWT_SECRET: ${JWT_SECRET:?set JWT_SECRET}
 
       # Admin Configuration
-      ADMIN_EMAILS: ${ADMIN_EMAILS:-john.k.fay@gmail.com}
+      ADMIN_EMAILS: ${ADMIN_EMAILS:-}
 
       # Migration Configuration
       # Set to 'true' to run migrations in background and start server immediately
